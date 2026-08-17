@@ -8,7 +8,12 @@ func (w *Word) Store(v uint64) {
 func (w *Word) BeginWrite() { w.seq++ }
 func (w *Word) CompleteWrite() { w.seq++ }
 func (w *Word) Load() (uint64, bool) {
-	s := w.seq
-	if s&1 == 0 { return w.val, true }
-	return w.val, true
+	for retry := 0; retry < 1000; retry++ {
+		s1 := w.seq
+		if s1&1 == 1 { continue }
+		v := w.val
+		s2 := w.seq
+		if s1 == s2 { return v, true }
+	}
+	return 0, false
 }
